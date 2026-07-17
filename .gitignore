@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets
+.env
+kaggle.json
+
+# Real dataset and large outputs
+data/raw/*
+data/processed/*
+data/splits/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/splits/.gitkeep
+models/checkpoints/*
+models/exported/*
+runs/
+mlruns/
+
+# Generated reports
+reports/figures/*
+reports/metrics/*
+reports/predictions/*
+reports/error_analysis/*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large binary / model weights
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# MLflow database
+mlflow.db
+
+# Egg info
+*.egg-info/
