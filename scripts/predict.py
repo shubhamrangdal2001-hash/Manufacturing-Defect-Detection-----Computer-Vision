@@ -1,9 +1,9 @@
 """Run single-image inference and save JSON plus an annotated image."""
 
-from pathlib import Path
 import argparse
 import json
 import sys
+from pathlib import Path
 
 import cv2
 

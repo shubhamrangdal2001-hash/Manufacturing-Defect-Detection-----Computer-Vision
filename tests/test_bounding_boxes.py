@@ -1,4 +1,9 @@
-from defect_detection.vision.bounding_boxes import BoxXYXY, intersection_over_union, voc_to_yolo, yolo_to_voc
+from defect_detection.vision.bounding_boxes import (
+    BoxXYXY,
+    intersection_over_union,
+    voc_to_yolo,
+    yolo_to_voc,
+)
 
 
 def test_voc_yolo_round_trip():

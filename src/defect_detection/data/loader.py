@@ -7,9 +7,9 @@ filename stem. This makes the project resilient without changing the labels.
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 from defect_detection.utils.exceptions import AnnotationError
 from defect_detection.vision.bounding_boxes import BoxXYXY

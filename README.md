@@ -34,15 +34,110 @@ Dataset slug: `kaustubhdikshit/neu-surface-defect-database`
 ## Architecture
 
 ```mermaid
-flowchart LR
-    A[Kaggle NEU dataset] --> B[Inspect and validate]
-    B --> C[VOC XML to YOLO]
-    C --> D[70/15/15 split]
-    D --> E[YOLOv8 transfer learning]
-    E --> F[Validation and error analysis]
-    F --> G[Test evaluation]
-    G --> H[FastAPI / Streamlit / OpenCV]
-    H --> I[Latency and drift monitoring]
+flowchart TD
+    %% ── Data Ingestion ──────────────────────────────────────────────────
+    subgraph INGEST["📥  Data Ingestion"]
+        direction TB
+        KG["Kaggle API\nNEU Surface Defect DB"]
+        INS["inspect_dataset.py\ncount images & XMLs"]
+        VAL["validate_dataset.py\nannotation integrity"]
+        KG --> INS --> VAL
+    end
+
+    %% ── Preprocessing & Splitting ───────────────────────────────────────
+    subgraph PREP["⚙️  Preprocessing & Splitting"]
+        direction TB
+        CONV["prepare_yolo_dataset.py\nPascal VOC → YOLO labels"]
+        SPLIT["splitter.py\n70 / 15 / 15 stratified split"]
+        AUG["augmentation.py\nAlbumentations pipeline\nmosaic · flip · HSV · blur"]
+        IQ["image_quality.py\nblur & exposure gate"]
+        CONV --> SPLIT --> AUG
+        SPLIT --> IQ
+    end
+
+    %% ── Model Training ──────────────────────────────────────────────────
+    subgraph TRAIN["🧠  Model Training"]
+        direction TB
+        TR["trainer.py\nYOLOv8 fine-tuning\ntransfer learning"]
+        TUNE["tune.py\nOptuna HPO\nlr · batch · imgsz"]
+        MLF["MLflow\nexperiment tracking\nartifact storage"]
+        TR -->|"mAP / loss"| MLF
+        TUNE -->|"best params"| TR
+    end
+
+    %% ── Evaluation ──────────────────────────────────────────────────────
+    subgraph EVAL["📊  Evaluation"]
+        direction TB
+        EV["evaluator.py\nmAP50 · mAP50-95\nprecision · recall"]
+        EA["04_error_analysis.ipynb\nFP / FN deep-dive\nconfusion matrix"]
+        BM["benchmark.py\nFPS · P95 latency\nCPU vs GPU"]
+        EV --> EA
+        EV --> BM
+    end
+
+    %% ── Model Export ────────────────────────────────────────────────────
+    subgraph EXPORT["📦  Model Export"]
+        direction LR
+        EXP["exporter.py"]
+        ONNX["ONNX"]
+        TRT["TensorRT"]
+        CML["CoreML"]
+        EXP --> ONNX
+        EXP --> TRT
+        EXP --> CML
+    end
+
+    %% ── Serving ─────────────────────────────────────────────────────────
+    subgraph SERVE["🚀  Serving"]
+        direction TB
+        API["FastAPI\n/predict · /predict/batch\n/health"]
+        ST["Streamlit App\nimage upload · webcam\nbbox overlay"]
+        RT["realtime.py\nOpenCV RTSP stream\nlive overlay"]
+    end
+
+    %% ── Monitoring ──────────────────────────────────────────────────────
+    subgraph MON["🔍  Monitoring"]
+        direction TB
+        LAT["latency.py\nper-frame tracker"]
+        DFT["drift.py\nPSI feature drift"]
+        LOG["logging.py\nstructured JSON logs"]
+        LAT --- DFT --- LOG
+    end
+
+    %% ── CI / DevOps ─────────────────────────────────────────────────────
+    subgraph CI["🛠️  CI / DevOps"]
+        direction LR
+        GHA[".github/workflows/ci.yml\nruff · mypy · pytest"]
+        DOC["Docker\nDockerfile + compose"]
+    end
+
+    %% ── Global flow ─────────────────────────────────────────────────────
+    INGEST --> PREP
+    PREP   --> TRAIN
+    TRAIN  --> EVAL
+    EVAL   --> EXPORT
+    EXPORT --> SERVE
+    SERVE  --> MON
+    TRAIN  -.->|"reproducibility"| CI
+
+    %% ── Styles ──────────────────────────────────────────────────────────
+    classDef ingBox  fill:#1e3a5f,stroke:#4a9eff,color:#e8f4ff
+    classDef prepBox fill:#1a3d2e,stroke:#3ddc84,color:#e8fff4
+    classDef trainBox fill:#3d1f5c,stroke:#b47eff,color:#f5eeff
+    classDef evalBox  fill:#3d2a00,stroke:#ffb347,color:#fff8e8
+    classDef expBox   fill:#3d1010,stroke:#ff6b6b,color:#fff0f0
+    classDef srvBox   fill:#0d3d3d,stroke:#00e5ff,color:#e0ffff
+    classDef monBox   fill:#2d2d00,stroke:#e6e600,color:#ffffe0
+    classDef ciBox    fill:#1a1a1a,stroke:#888,color:#ccc
+
+    class INGEST ingBox
+    class PREP   prepBox
+    class TRAIN  trainBox
+    class EVAL   evalBox
+    class EXPORT expBox
+    class SERVE  srvBox
+    class MON    monBox
+    class CI     ciBox
 ```
 
 ## Fast execution path

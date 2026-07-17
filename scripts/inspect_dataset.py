@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from collections import Counter
 from pathlib import Path
-import sys
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from defect_detection.data.loader import discover_images, discover_xml, pair_images_and_xml  # noqa: E402
+from defect_detection.data.loader import (  # noqa: E402
+    discover_images,
+    discover_xml,
+    pair_images_and_xml,
+)
 
 
 def main() -> None:

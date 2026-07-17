@@ -1,8 +1,8 @@
 """Real-time webcam/video inference using OpenCV."""
 
-from pathlib import Path
 import argparse
 import sys
+from pathlib import Path
 from time import perf_counter
 
 import cv2

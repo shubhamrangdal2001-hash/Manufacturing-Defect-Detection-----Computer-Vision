@@ -4,9 +4,9 @@ This deliberately avoids hundreds of trials. On a GTX 1650, start with 10 short 
 promote only the best configuration to a full run.
 """
 
-from pathlib import Path
 import argparse
 import sys
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))

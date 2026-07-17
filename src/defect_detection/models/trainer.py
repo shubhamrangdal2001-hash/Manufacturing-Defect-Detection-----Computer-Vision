@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Any
 
 from defect_detection.config import auto_device, load_yaml
 from defect_detection.utils.paths import resolve_from_root

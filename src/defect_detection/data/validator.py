@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
-import hashlib
 from pathlib import Path
-from typing import Iterable
 
 import cv2
 
