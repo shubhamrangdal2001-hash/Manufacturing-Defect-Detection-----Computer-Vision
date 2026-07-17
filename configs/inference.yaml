@@ -1,0 +1,7 @@
+model_path: models/checkpoints/best.pt
+confidence: 0.25
+iou: 0.45
+imgsz: 416
+device: auto
+max_det: 100
+save_annotated: true
